@@ -15,13 +15,14 @@ class GenerateSecretTests(SimpleTestCase):
 
 class ProvisioningUriTests(SimpleTestCase):
     def test_includes_account_name_and_issuer(self) -> None:
-        uri = totp.provisioning_uri("JBSWY3DPEHPK3PXP", "ada@example.com")
+        secret = totp.generate_secret()
+        uri = totp.provisioning_uri(secret, "ada@example.com")
         parsed = urlparse(uri)
         self.assertEqual(parsed.scheme, "otpauth")
         self.assertEqual(parsed.netloc, "totp")
         self.assertIn("ada@example.com", unquote(parsed.path))
         self.assertEqual(parse_qs(parsed.query)["issuer"], [totp.ISSUER_NAME])
-        self.assertEqual(parse_qs(parsed.query)["secret"], ["JBSWY3DPEHPK3PXP"])
+        self.assertEqual(parse_qs(parsed.query)["secret"], [secret])
 
 
 class VerifyCodeTests(SimpleTestCase):
@@ -37,7 +38,7 @@ class VerifyCodeTests(SimpleTestCase):
 
 class QrCodeSvgTests(SimpleTestCase):
     def test_returns_svg_markup(self) -> None:
-        svg = totp.qr_code_svg("otpauth://totp/test?secret=JBSWY3DPEHPK3PXP")
+        svg = totp.qr_code_svg(totp.provisioning_uri(totp.generate_secret(), "ada@example.com"))
         self.assertIn("<svg", svg)
 
 
